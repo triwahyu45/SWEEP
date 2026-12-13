@@ -1,0 +1,62 @@
+---
+name: sweep
+description: Windows PC performance forensics, deep storage X-ray, safe tiered cache/bloat cleanup, SHA-256 deduplication, and Explorer Quick Access repair. Use when diagnosing Windows lag, freeing disk space safely, auditing startup bloat/local AI models, or bulk-unpinning accidental Quick Access folders. NOT for RDP/Moonlight streaming latency (use warp) or repo workspace hygiene (use pilot).
+---
+
+# SWEEP — Windows Performance Forensics & Safe Deep Cleaner
+
+## Scope & Trigger Context
+Use `SWEEP` whenever the user reports Windows lag/stutter, low disk space (`C:`/`D:`), bloated `AppData`/Temp/package caches, slow boot from startup apps, unused local AI models (`LM Studio`/`Ollama`), large duplicate files, or accidental bulk-pinned folders in Windows File Explorer Quick Access.
+- **Not for:** RDP/Moonlight streaming tuning (`WARP`), git/repo cleanliness (`PILOT`), or security/CI scanning (`AEGIS`).
+
+## Non-Negotiable Safety Rules
+1. **Read-Only Audit First:** NEVER delete files, uninstall apps, or remove Registry Startup keys before showing exact GB sizes/targets and receiving explicit user approval.
+2. **Active-Process Age Guard (`>6h`):** When cleaning `%TEMP%` or `C:\Windows\Temp`, delete ONLY entries with `LastWriteTime < (Now - 6 hours)` and skip locked files silently so active renders/scripts never crash.
+3. **Sparse-File Reality Check:** Always verify large virtual disks (`.img`, `.vhdx`, `.vhd`) using Win32 `GetCompressedFileSizeW` (`ACTUAL_ON_DISK`) before flagging them as storage hogs.
+4. **Full SHA-256 Before Dedup:** Never delete duplicate files based only on identical size + partial header hash; require a **full SHA-256 match** before deleting the second copy.
+5. **Protect Active AI/Media Caches & User Data:** Never wipe `~/.cache/huggingface` blindly (holds Whisper/TTS/CV weights used by video pipelines), never touch user project/archive/game-ISO folders unless explicitly named, and always keep the newest active version when pruning multi-version app dirs (e.g. `CapCut\Apps`).
+
+## Verified Paths, Commands & Schemas
+- **Performance + Disk + Duplicate Audit (100% Read-Only):**
+  - `python -B "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_audit.py" --mode perf`
+  - `python -B "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_audit.py" --mode disk --drives C D`
+  - `python -B "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_audit.py" --mode dups --paths "$env:USERPROFILE\Downloads" "D:\"`
+- **Explorer Quick Access Inspector & Safe Unpinner:**
+  - List all items (`[PINNED]` vs `[FREQ]`):
+    `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_quick_access.ps1" -Action list`
+  - Bulk unpin everything NOT in `-KeepNames` (multi-round COM verb check):
+    `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_quick_access.ps1" -Action unpin-unkept -KeepNames "Desktop,Downloads,Documents,Pictures,Music,Videos"`
+
+## Proven Fast-Path Workflows
+
+### 1. Lag & Stutter Forensics (Live Numbers Before Guessing)
+1. Run `sweep_audit.py --mode perf` to inspect:
+   - Physical RAM vs **Commit/Page memory** + **System Uptime** (uptime `>= 3–5 days` with inflated Commit often explains sluggishness -> recommend reboot).
+   - Live 1s per-process CPU% + full `CommandLine` of active `python`/`node`/`ffmpeg` workers (so active intentional jobs are not mistaken for malware or killed blindly).
+   - Disk active% (`\PhysicalDisk(_Total)\% Disk Time`), GPU `nvidia-smi` (temp, util, VRAM, pstate), and running WSL2 distros (`wsl --list --running`).
+2. Check Startup bloat (`HKCU/HKLM\...\Run`) and pinned network shares (`\\HOST\share`) in Quick Access (offline UNC pins freeze Explorer).
+
+### 2. Tiered Storage X-Ray & Safe Cleanup Plan
+Present findings in 4 clear tiers with exact GB before deleting anything:
+- **Tier 1 (100% Safe Caches):** `%TEMP%` & `C:\Windows\Temp` (`>6h`), `uv cache clean`, `pip/cache`, `npm-cache`, `NVIDIA\DXCache`, `CrashDumps`, `SoftwareDistribution\Download`, old semver folders in `AppData\Local\CapCut\Apps` (keep newest), and project-local `Adobe Premiere Pro Video/Audio Previews` & `Auto-Save`.
+- **Tier 2 (Startup Bloat):** Non-essential auto-launchers (`MuMuPlayer`, `Canva`, `LM Studio --run-as-service`, `Docker Desktop`, `Autodesk Access`, `Riot Vanguard`). Remove only user-selected keys.
+- **Tier 3 (Re-downloadable Installers & Verified Duplicates):** Official `.exe`/`.msi`/OS `.iso` installers whose apps are already installed, extracted copies whose original `.rar`/`.7z` archive remains intact, and **full-SHA-256 verified** duplicate files.
+- **Tier 4 (Local AI & Large Apps Audit):** Inspect `~/.lmstudio` (models + stacked old CUDA backends) and `~/.ollama` manifests against actual GPU VRAM (e.g. `9B` models spill off `4 GB` VRAM -> sluggish on RTX 3050). Keep `~/.cache/huggingface` intact if Whisper/TTS is used.
+
+### 3. Quick Access Accidental Bulk-Pin Repair
+Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with the user, then run `-Action unpin-unkept -KeepNames "..."`. Never delete folders; only invoke the Shell `Unpin from Quick access|Home` verb.
+
+## Dead-Ends, Pitfalls & Verified Fixes
+- `[PowerShell Get-ChildItem -Recurse times out (>45s) on big caches/drives]` -> `[.NET object allocation per file is 10–30x slower than Win32 scandir]` -> `[Use Python os.scandir in sweep_audit.py for fast disk X-ray]`.
+- `[Virtual disk files (e.g. Google Play Games userdata.img) report 500+ GB logically]` -> `[NTFS sparse file allocation is much smaller than logical length]` -> `[Check actual on-disk bytes via kernel32.GetCompressedFileSizeW before reporting]`.
+- `[Partial MD5 (size + first 256 KB) flags distinct audio exports as duplicates]` -> `[Same-length WAV/media exports can share identical headers and leading silence]` -> `[Require full SHA-256 hash equality before deleting any duplicate]`.
+- `[Quick Access COM Items() only shows ~50 entries, hiding deeper accidental pins]` -> `[Explorer paginates/caps visible Quick Access view]` -> `[Loop unpin in rounds verifying the Unpin verb until 0 unkept pinned items remain]`.
+- `[Deleting %TEMP% blindly breaks running Python/render jobs]` -> `[Active scripts write scratch files to %TEMP%]` -> `[Restrict Temp deletion strictly to LastWriteTime < (Now - 6h) and skip locked files]`.
+
+## Token-Saving Shortcuts
+- Run `sweep_audit.py` once per phase (`perf` or `disk`) instead of chaining 5 separate PowerShell queries.
+- Summarize cleanup gains as `BEFORE -> AFTER (+X.XX GB freed)` + remaining `% free` on each drive.
+
+## Reference Sub-Modules
+- [`scripts/sweep_audit.py`](scripts/sweep_audit.py) — Zero-dependency read-only Python forensics, sparse-aware disk X-ray, local AI breakdown, and full-SHA-256 duplicate finder.
+- [`scripts/sweep_quick_access.ps1`](scripts/sweep_quick_access.ps1) — Windows File Explorer Quick Access inspector and multi-round safe unpinner.
