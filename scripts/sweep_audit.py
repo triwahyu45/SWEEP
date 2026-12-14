@@ -108,8 +108,33 @@ if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
   Write-Output "--- GPU ---"
   nvidia-smi --query-gpu=name,temperature.gpu,utilization.gpu,memory.used,memory.total,pstate --format=csv,noheader
 }
+Write-Output "--- SSD WEAR ---"
+Get-PhysicalDisk | ForEach-Object {
+  $rel = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
+  Write-Output ("  Disk {0} | {1} | Health={2} | Wear={3}% | Temp={4}C" -f $_.DeviceId, $_.FriendlyName, $_.HealthStatus, $rel.Wear, $rel.Temperature)
+}
 """
     print(run_ps(ps))
+
+    brain_dir = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
+    if os.path.isdir(brain_dir):
+        print("--- BLOATED AGENT TASK LOGS (>=50 MB, Issue #1641) ---")
+        big_logs = []
+        for dp, _, fns in os.walk(brain_dir):
+            for fn in fns:
+                if fn.startswith("task-") and fn.endswith(".log"):
+                    fp = os.path.join(dp, fn)
+                    try:
+                        sz = os.path.getsize(fp)
+                        if sz >= 50 * 1024 * 1024:
+                            big_logs.append((sz / (1024 * 1024), os.path.relpath(fp, brain_dir)))
+                    except OSError:
+                        pass
+        if not big_logs:
+            print("  None >= 50 MB (healthy)")
+        else:
+            for mb, rel in sorted(big_logs, reverse=True)[:8]:
+                print(f"  WARN {mb:6.1f} MB | {rel}")
 
 
 def audit_disk(drives):

@@ -33,7 +33,7 @@ Use `SWEEP` whenever the user reports Windows lag/stutter, low disk space (`C:`/
 1. Run `sweep_audit.py --mode perf` to inspect:
    - Physical RAM vs **Commit/Page memory** + **System Uptime** (uptime `>= 3–5 days` with inflated Commit often explains sluggishness -> recommend reboot).
    - Live 1s per-process CPU% + full `CommandLine` of active `python`/`node`/`ffmpeg` workers (so active intentional jobs are not mistaken for malware or killed blindly).
-   - Disk active% (`\PhysicalDisk(_Total)\% Disk Time`), GPU `nvidia-smi` (temp, util, VRAM, pstate), and running WSL2 distros (`wsl --list --running`).
+   - Disk active% (`\PhysicalDisk(_Total)\% Disk Time`), GPU `nvidia-smi` (temp, util, VRAM, pstate), NVMe SSD `Wear%` (`Get-StorageReliabilityCounter`), any bloated `>= 50 MB` agent `task-*.log`, and running WSL2 distros (`wsl --list --running`).
 2. Check Startup bloat (`HKCU/HKLM\...\Run`) and pinned network shares (`\\HOST\share`) in Quick Access (offline UNC pins freeze Explorer).
 
 ### 2. Tiered Storage X-Ray & Safe Cleanup Plan
@@ -53,6 +53,7 @@ Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with th
 - `[Quick Access COM Items() only shows ~50 entries, hiding deeper accidental pins]` -> `[Explorer paginates/caps visible Quick Access view]` -> `[Loop unpin in rounds verifying the Unpin verb until 0 unkept pinned items remain]`.
 - `[Deleting %TEMP% blindly breaks running Python/render jobs]` -> `[Active scripts write scratch files to %TEMP%]` -> `[Restrict Temp deletion strictly to LastWriteTime < (Now - 6h) and skip locked files]`.
 - `[Clearing C:\Windows\Temp deletes sunshine-ca-bundle.pem while Sunshine is running]` -> `[VibeShine/Sunshine reads CA bundle in Windows Temp for GitHub update checks]` -> `[Exclude sunshine-* files when pruning C:\Windows\Temp if Sunshine is active, or restart sunshinesvc afterward]`.
+- `[Antigravity 2.36–2.40 background task logs cause quadratic SSD write amplification (Issue #1641)]` -> `[Task runner rewrites full task-*.log from byte 0 on every ~1s output poll instead of appending]` -> `[Silence verbose stdout (ffmpeg -loglevel error -nostats), redirect long job logs to a dedicated file (> run.log 2>&1), stop idle watchers, and audit NVMe Wear% + >50 MB task logs via sweep_audit.py]`.
 
 ## Token-Saving Shortcuts
 - Run `sweep_audit.py` once per phase (`perf` or `disk`) instead of chaining 5 separate PowerShell queries.
