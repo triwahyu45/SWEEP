@@ -52,6 +52,7 @@ Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with th
 - `[Partial MD5 (size + first 256 KB) flags distinct audio exports as duplicates]` -> `[Same-length WAV/media exports can share identical headers and leading silence]` -> `[Require full SHA-256 hash equality before deleting any duplicate]`.
 - `[Quick Access COM Items() only shows ~50 entries, hiding deeper accidental pins]` -> `[Explorer paginates/caps visible Quick Access view]` -> `[Loop unpin in rounds verifying the Unpin verb until 0 unkept pinned items remain]`.
 - `[Deleting %TEMP% blindly breaks running Python/render jobs]` -> `[Active scripts write scratch files to %TEMP%]` -> `[Restrict Temp deletion strictly to LastWriteTime < (Now - 6h) and skip locked files]`.
+- `[Clearing C:\Windows\Temp deletes sunshine-ca-bundle.pem while Sunshine is running]` -> `[VibeShine/Sunshine reads CA bundle in Windows Temp for GitHub update checks]` -> `[Exclude sunshine-* files when pruning C:\Windows\Temp if Sunshine is active, or restart sunshinesvc afterward]`.
 
 ## Token-Saving Shortcuts
 - Run `sweep_audit.py` once per phase (`perf` or `disk`) instead of chaining 5 separate PowerShell queries.
@@ -60,3 +61,7 @@ Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with th
 ## Reference Sub-Modules
 - [`scripts/sweep_audit.py`](scripts/sweep_audit.py) — Zero-dependency read-only Python forensics, sparse-aware disk X-ray, local AI breakdown, and full-SHA-256 duplicate finder.
 - [`scripts/sweep_quick_access.ps1`](scripts/sweep_quick_access.ps1) — Windows File Explorer Quick Access inspector and multi-round safe unpinner.
+
+## Feedback & Learning (Opt-In)
+- Only when `~/.config/arsenal/feedback.json` exists with `"enabled": true`, offer to report verified bugs or generalizable learnings via `python -B ~/.config/arsenal/report_feedback.py --skill SWEEP --kind bug|learning --title "..." --summary "..." [--fix "..."] [--submit]`.
+- Zero silent telemetry: always redact secrets/paths, show preview, and obtain explicit user approval before submitting or creating a PR.
