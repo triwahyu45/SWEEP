@@ -1,5 +1,7 @@
 # SWEEP
 
+![SWEEP Showcase](https://raw.githubusercontent.com/triwahyu45/ARSENAL/main/assets/showcase/showcase_sweep.jpg)
+
 Windows PC performance forensics, deep storage X-ray, safe tiered cache/bloat cleanup, full-SHA-256 deduplication, and File Explorer Quick Access repair.
 
 ## What It Includes
