@@ -15,3 +15,7 @@ python -B scripts/sweep_audit.py --mode perf
 python -B scripts/sweep_audit.py --mode disk --drives C D
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sweep_quick_access.ps1 -Action list
 ```
+
+## Optional support
+
+ARSENAL skills are free and open source under the MIT License. If you'd like to support maintenance, use [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https://saweria.co/triwahyu45).

@@ -63,6 +63,8 @@ Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with th
 - [`scripts/sweep_audit.py`](scripts/sweep_audit.py) — Zero-dependency read-only Python forensics, sparse-aware disk X-ray, local AI breakdown, and full-SHA-256 duplicate finder.
 - [`scripts/sweep_quick_access.ps1`](scripts/sweep_quick_access.ps1) — Windows File Explorer Quick Access inspector and multi-round safe unpinner.
 
+Optional support: [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https://saweria.co/triwahyu45).
+
 ## Updates & Feedback (Optional)
 
 - **Weekly update check (read-only):** At most every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet` (zero telemetry, never auto-overwrites; disable with `--disable`).
