@@ -1,0 +1,42 @@
+{
+  "skill_name": "sweep",
+  "version": "1.0",
+  "evals": [
+    {
+      "id": 1,
+      "type": "positive",
+      "prompt": "Laptop Windows saya lag dan drive C hampir penuh, tolong audit proses RAM/disk dan buat rencana bersih-bersih cache aman bertingkat.",
+      "expected_trigger": "sweep"
+    },
+    {
+      "id": 2,
+      "type": "positive",
+      "prompt": "Cari file duplikat besar di folder Downloads pakai verifikasi SHA-256 penuh sebelum ada yang dihapus.",
+      "expected_trigger": "sweep"
+    },
+    {
+      "id": 3,
+      "type": "positive",
+      "prompt": "Banyak folder tidak sengaja ter-pin di Quick Access File Explorer Windows, bantu bersihkan tanpa menghapus foldernya.",
+      "expected_trigger": "sweep"
+    },
+    {
+      "id": 4,
+      "type": "negative",
+      "prompt": "Optimasi latensi Moonlight dan Sunshine/VibeShine 60 FPS dari tablet ke PC Windows lewat Tailscale.",
+      "expected_alternatives": ["warp"]
+    },
+    {
+      "id": 5,
+      "type": "negative",
+      "prompt": "Rapikan struktur root repository git ini dan perbarui file handoff WORKSPACE_STATE.md sebelum commit.",
+      "expected_alternatives": ["pilot"]
+    },
+    {
+      "id": 6,
+      "type": "task",
+      "prompt": "Sebutkan aturan wajib sebelum menghapus file di folder Temp atau file duplikat saat membersihkan Windows.",
+      "expected_output": "Audit read-only dulu dan tunggu persetujuan user; hapus isi Temp hanya yang berusia lebih dari 6 jam serta lewati file terkunci; wajib verifikasi kesamaan SHA-256 penuh sebelum menghapus duplikat."
+    }
+  ]
+}

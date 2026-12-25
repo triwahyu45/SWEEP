@@ -60,6 +60,7 @@ Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with th
 - Summarize cleanup gains as `BEFORE -> AFTER (+X.XX GB freed)` + remaining `% free` on each drive.
 
 ## Reference Sub-Modules
+- [`references/safe-cleanup-tiers.md`](references/safe-cleanup-tiers.md) — Compact 4-tier safe Windows cleanup matrix and reporting format.
 - [`scripts/sweep_audit.py`](scripts/sweep_audit.py) — Zero-dependency read-only Python forensics, sparse-aware disk X-ray, local AI breakdown, and full-SHA-256 duplicate finder.
 - [`scripts/sweep_quick_access.ps1`](scripts/sweep_quick_access.ps1) — Windows File Explorer Quick Access inspector and multi-round safe unpinner.
 
