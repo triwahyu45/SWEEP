@@ -72,6 +72,9 @@ Optional support: [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https:
 - **Save user taste:** After completing a run, note confirmed non-secret preferences/defaults (e.g. chosen style, language, chassis, voice) in `.agents/WORKSPACE_STATE.md` or local notes so future runs stay consistent.
 - **End-of-task tag:** Close non-trivial tasks with one short tag: `Skill: SWEEP` (or `Skill: SWEEP (Updated)` if improved); explain details only when asked.
 
+## Auto-Git (Mandatory for Code Projects)
+- Auto `git init` + binary/secret `.gitignore` (local audit logs, temp reports, `.env*`) if missing, and create structured `git commit` (`feat:`/`fix:`/`chore:`) after every verified script/cleanup-policy iteration.
+
 ## Updates & Feedback (Optional)
 
 - **Weekly update check (read-only):** At most every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet` (zero telemetry, never auto-overwrites; disable with `--disable`).
