@@ -108,10 +108,32 @@ if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
   Write-Output "--- GPU ---"
   nvidia-smi --query-gpu=name,temperature.gpu,utilization.gpu,memory.used,memory.total,pstate --format=csv,noheader
 }
-Write-Output "--- SSD WEAR ---"
-Get-PhysicalDisk | ForEach-Object {
-  $rel = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
-  Write-Output ("  Disk {0} | {1} | Health={2} | Wear={3}% | Temp={4}C" -f $_.DeviceId, $_.FriendlyName, $_.HealthStatus, $rel.Wear, $rel.Temperature)
+Write-Output "--- SSD HEALTH (SMART-FIRST) ---"
+$cdiPaths = @(
+  "C:\Program Files\CrystalDiskInfo\DiskInfo64.exe",
+  "C:\Program Files (x86)\CrystalDiskInfo\DiskInfo64.exe"
+)
+$cdiExe = $cdiPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+$cdiTxt = if ($cdiExe) { Join-Path (Split-Path $cdiExe) "DiskInfo.txt" } else { $null }
+if ($cdiExe) {
+  try {
+    Start-Process -FilePath $cdiExe -ArgumentList "/CopyExit" -Wait -WindowStyle Hidden -ErrorAction Stop
+    if (Test-Path $cdiTxt) {
+      Get-Content $cdiTxt | Select-String -Pattern '^\s*(Model|Drive Letter|Health Status|Temperature|Power On Hours|Host Writes)\s*:' | ForEach-Object { "  $($_.Line.Trim())" }
+    }
+  } catch {
+    Write-Output "  CrystalDiskInfo export failed: $($_.Exception.Message)"
+  }
+} else {
+  Get-PhysicalDisk | ForEach-Object {
+    $rel = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
+    $wearOut = if ($rel -and $rel.Wear -eq 0 -and -not $rel.PowerOnHours -and -not $rel.ReadErrorsTotal) {
+      "UNREPORTED (check CrystalDiskInfo/smartctl)"
+    } else {
+      "$($rel.Wear)%"
+    }
+    Write-Output ("  Disk {0} | {1} | Health={2} | Wear={3} | Temp={4}C" -f $_.DeviceId, $_.FriendlyName, $_.HealthStatus, $wearOut, $rel.Temperature)
+  }
 }
 """
     print(run_ps(ps))
