@@ -17,6 +17,7 @@ Use `SWEEP` whenever the user reports Windows lag/stutter, low disk space (`C:`/
 5. **Protect Active AI/Media Caches & User Data:** Never wipe `~/.cache/huggingface` blindly (holds Whisper/TTS/CV weights used by video pipelines), never touch user project/archive/game-ISO folders unless explicitly named, and always keep the newest active version when pruning multi-version app dirs (e.g. `CapCut\Apps`).
 
 ## Verified Paths, Commands & Schemas
+- **Golden Starter**: [`templates/safe_cache_audit.ps1`](templates/safe_cache_audit.ps1) (read-only age-guarded `>6h` Windows cache audit with CrystalDiskInfo SMART-first reminder).
 - **Performance + Disk + Duplicate Audit (100% Read-Only):**
   - `python -B "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_audit.py" --mode perf`
   - `python -B "$env:USERPROFILE\.gemini\config\skills\sweep\scripts\sweep_audit.py" --mode disk --drives C D`
@@ -55,6 +56,23 @@ Run `sweep_quick_access.ps1 -Action list`, confirm exact folders to keep with th
 - `[Clearing C:\Windows\Temp deletes sunshine-ca-bundle.pem while Sunshine is running]` -> `[VibeShine/Sunshine reads CA bundle in Windows Temp for GitHub update checks]` -> `[Exclude sunshine-* files when pruning C:\Windows\Temp if Sunshine is active, or restart sunshinesvc afterward]`.
 - `[Antigravity 2.36–2.40 background task logs cause quadratic SSD write amplification (Issue #1641)]` -> `[Task runner rewrites full task-*.log from byte 0 on every ~1s output poll instead of appending]` -> `[Silence verbose stdout (ffmpeg -loglevel error -nostats), redirect long job logs to a dedicated file (> run.log 2>&1), stop idle watchers, and audit NVMe Wear% + >50 MB task logs via sweep_audit.py]`.
 - `[Get-StorageReliabilityCounter reports Wear=0 / 100% healthy on worn NVMe drives]` -> `[Windows returns placeholder Wear=0 and TemperatureMax=0 with blank PowerOnHours/ReadErrorsTotal on some NVMe controllers even under Admin]` -> `[NEVER claim Wear=0 means 100% healthy! Treat Wear=0 alongside blank PowerOnHours/ReadErrorsTotal as UNREPORTED, and read real NVMe SMART Percentage Used via CrystalDiskInfo (DiskInfo64.exe /CopyExit -> DiskInfo.txt) or smartctl -a]`.
+
+## Quick Workflow
+
+1. Run read-only `sweep_audit.py --mode perf` and `sweep_audit.py --mode disk --drives C D` (or [`templates/safe_cache_audit.ps1`](templates/safe_cache_audit.ps1) for quick Temp/cache totals).
+2. Group candidates into Tiers 1–4 with exact GB reclaimed and sparse-file `ACTUAL_ON_DISK` checks.
+3. Get explicit user approval before deleting files, pruning Startup keys, or unpinning Quick Access folders.
+4. Re-measure after cleanup and report `BEFORE -> AFTER (+X.XX GB freed)`.
+
+## Example Prompt → Output
+
+- **Prompt:** "Audit why my C: drive is filling up and show safe cache cleanup candidates."
+- **Output:** Read-only `sweep_audit.py --mode disk --drives C` + `safe_cache_audit.ps1` → 4-tier GB summary with zero automatic deletions.
+
+## Mandatory Self-Audit Gate
+
+1. Confirm every cleanup action was explicitly approved, Temp deletes obeyed the `>6h` age guard, and NVMe `Wear=0` with blank counters was treated as unreported (checked via CrystalDiskInfo/smartctl).
+2. Verify post-cleanup disk space improved (`BEFORE -> AFTER`) and protected caches (`~/.cache/huggingface`, active Sunshine temp files) remain intact.
 
 ## Token-Saving Shortcuts
 - Run `sweep_audit.py` once per phase (`perf` or `disk`) instead of chaining 5 separate PowerShell queries.
