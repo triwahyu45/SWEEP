@@ -26,3 +26,8 @@ Summarize results compactly as:
 - `BEFORE -> AFTER (+X.XX GB freed)`
 - Remaining free space (`GB` / `%`) per audited drive
 - Skipped active/protected items (1 line)
+
+## Additional Caches & Read-Only Post-Malware Triage
+
+- **Safe reclaimable extras:** `LocalAppData\Arduino15\staging` (old `.zip` board/lib archives), `LocalAppData\Roblox\rbx-storage` & `Roblox\Downloads` caches, and note `C:\hiberfil.sys` size alongside `HiberbootEnabled` (Fast Startup can inflate kernel uptime and Memory Compression on NVMe SSDs; never toggle without explicit user confirmation).
+- **Read-only Downloads / persistence triage:** flag suspicious non-ASCII/Unicode-homoglyph archive names, Defender-disabler or activator leftovers, and orphan scheduled tasks pointing at user-profile roots or disguised audio/system executables. Check Windows Defender status alongside any third-party AV, and suggest `DISM /Online /Cleanup-Image /RestoreHealth` + `sfc /scannow` only after user confirmation.

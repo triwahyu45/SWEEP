@@ -83,6 +83,10 @@ $vused = [math]::Round(($os.TotalVirtualMemorySize-$os.FreeVirtualMemory)/1MB,2)
 $up = (Get-Date) - $os.LastBootUpTime
 Write-Output ("UPTIME: {0}d {1}h {2}m | RAM: {3}/{4} GB ({5}%) | Commit: {6}/{7} GB" -f $up.Days,$up.Hours,$up.Minutes,$used,$tot,[math]::Round($used/$tot*100,1),$vused,$vtot)
 
+$hb = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name HiberbootEnabled -ErrorAction SilentlyContinue).HiberbootEnabled
+$hibSz = if (Test-Path 'C:\hiberfil.sys') { [math]::Round((Get-Item 'C:\hiberfil.sys' -Force).Length/1GB,2) } else { 0 }
+Write-Output ("FAST STARTUP: HiberbootEnabled={0} | hiberfil.sys={1} GB" -f $(if($null -eq $hb){"UNREPORTED"}else{$hb}), $hibSz)
+
 $cores = (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
 $c = Get-Counter '\Process(*)\% Processor Time','\PhysicalDisk(_Total)\% Disk Time' -ErrorAction SilentlyContinue
 $c.CounterSamples | Where-Object { $_.Path -like '*% disk time*' } | ForEach-Object { Write-Output ("Disk Active: {0:N1}%" -f $_.CookedValue) }
@@ -189,6 +193,9 @@ Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
         ("Ollama", os.path.join(home, ".ollama")),
         ("HF_cache_KEEP_TTS", os.path.join(home, ".cache", "huggingface")),
         ("Downloads", os.path.join(home, "Downloads")),
+        ("Arduino15_staging", os.path.join(la, "Arduino15", "staging")),
+        ("Roblox_rbx_storage", os.path.join(la, "Roblox", "rbx-storage")),
+        ("Roblox_Downloads", os.path.join(la, "Roblox", "Downloads")),
     ]
     print("\n=== KNOWN CACHES & HEAVY TARGETS (>=100 MB) ===")
     rows = []
