@@ -1,0 +1,4 @@
+interface:
+  display_name: "SWEEP"
+  short_description: "Audit disk usage, Windows performance, and duplicate files."
+  brand_color: "#64748B"
