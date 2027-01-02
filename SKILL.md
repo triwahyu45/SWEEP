@@ -1,6 +1,6 @@
 ---
 name: sweep
-description: Windows PC performance forensics, deep storage X-ray, safe tiered cache/bloat cleanup, SHA-256 deduplication, and Explorer Quick Access repair. Use when diagnosing Windows lag, freeing disk space safely, auditing startup bloat/local AI models, or bulk-unpinning accidental Quick Access folders. NOT for RDP/Moonlight streaming latency (use warp) or repo workspace hygiene (use pilot).
+description: Windows PC performance forensics, storage X-ray, tiered cache cleanup, SHA-256 deduplication, and Quick Access repair. Use when diagnosing Windows lag, freeing disk safely, auditing startup bloat/AI models, or bulk-unpinning Quick Access folders. NOT for RDP/Moonlight latency (warp) or repo hygiene (pilot).
 ---
 
 # SWEEP — Windows Performance Forensics & Safe Deep Cleaner
